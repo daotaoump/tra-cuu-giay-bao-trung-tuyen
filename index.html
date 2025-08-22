@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Tra cứu trúng tuyển - ĐHYD VNU</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f5f5f5; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+    h2 { text-align: center; color: darkblue; }
+    input, button { width: 100%; padding: 10px; margin: 10px 0; }
+    .result { margin-top: 20px; padding: 15px; background: #eef; border-radius: 8px; }
+    .note { font-size: 14px; color: darkred; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Trường Đại học Y Dược – ĐHQGHN<br>
+    Hệ thống tra cứu giấy báo trúng tuyển ĐH chính quy 2025</h2>
+
+    <input type="text" id="cccd" placeholder="Nhập số CCCD">
+    <input type="text" id="dob" placeholder="Nhập ngày sinh (dd/mm/yyyy)">
+    <button onclick="timKiem()">Tra cứu</button>
+
+    <div id="result"></div>
+
+    <div class="note">
+      <b>Lưu ý:</b><br>
+      - Sinh viên tải giấy báo trúng tuyển theo link đính kèm và chuẩn bị giấy tờ theo nội dung trong giấy.<br>
+      - Sinh viên nộp <b>Chứng chỉ Tiếng Anh hợp lệ (tối thiểu B1)</b> trong vòng 30 ngày kể từ ngày nhập học sẽ được miễn học phần Ngoại ngữ và công nhận chuẩn đầu ra. (Hạn chứng chỉ: 2 năm tính đến ngày nộp).
+    </div>
+  </div>
+
+  <script>
+    async function timKiem() {
+      let cccd = document.getElementById("cccd").value.trim();
+      let dob = document.getElementById("dob").value.trim();
+
+      if (!cccd || !dob) {
+        alert("Vui lòng nhập đầy đủ số CCCD và ngày sinh!");
+        return;
+      }
+
+      let api = "https://script.google.com/macros/s/AKfycbwWjID90Gk21YeCmlwVm5yFfuED9ye8zGyG-Rc5-AkrgJSY2nF5piySUCfCfzOjiMnYdw/exec" + encodeURIComponent(cccd) + "&dob=" + encodeURIComponent(dob);
+      let res = await fetch(api);
+      let data = await res.json();
+
+      let resultDiv = document.getElementById("result");
+      if (data && data.hoTen) {
+        resultDiv.innerHTML = `
+          <div class="result">
+            <p><b>Họ và tên:</b> ${data.hoTen}</p>
+            <p><b>Ngày sinh:</b> ${data.ngaySinh}</p>
+            <p><b>Điểm trúng tuyển:</b> ${data.diem}</p>
+            <p><a href="${data.linkPDF}" target="_blank">👉 Tải giấy báo trúng tuyển</a></p>
+          </div>`;
+      } else {
+        resultDiv.innerHTML = "<p style='color:red;'>Không tìm thấy thí sinh. Vui lòng kiểm tra lại thông tin!</p>";
+      }
+    }
+  </script>
+</body>
+</html>
